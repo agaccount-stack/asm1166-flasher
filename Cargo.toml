@@ -1,0 +1,27 @@
+[package]
+name = "asm1166-flasher"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Linux command line tool that reads and writes the firmware of ASM1166 SATA cards"
+license = "MIT"
+
+[dependencies]
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+sha2 = "0.10"
+thiserror = "2.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+overflow-checks = true
+strip = true
+# Must stay "unwind". The clean-up that gives the flash bus back to the card runs in
+# `Drop`, and with "abort" a panic would skip it.
+panic = "unwind"
+
+# The tests read and write simulated chips of up to 2 MiB.
+[profile.test]
+opt-level = 2
